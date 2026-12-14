@@ -155,11 +155,24 @@ public static class GrassManager
 
     private static void OnWarped(object? sender, WarpedEventArgs e)
     {
-        if (grassWatchers.TryGetValue(e.OldLocation, out LocationGrassWatcher? oldWatcher))
+        if (e.OldLocation != null && grassWatchers.TryGetValue(e.OldLocation, out LocationGrassWatcher? oldWatcher))
         {
             oldWatcher?.Deactivate();
         }
         grassWatchers.GetValue(e.NewLocation, LocationGrassWatcher.Create)?.Activate();
+    }
+
+    internal static void Reactivate()
+    {
+        if (Game1.currentLocation == null)
+            return;
+        if (
+            grassWatchers.GetValue(Game1.currentLocation, LocationGrassWatcher.Create)
+            is not LocationGrassWatcher watcher
+        )
+            return;
+        watcher.Deactivate();
+        watcher.Activate(true);
     }
 
     private static Grass ModifySpreadGrass(Grass newGrass, Grass sourceGrass)
@@ -320,7 +333,7 @@ public static class GrassManager
                 {
                     if (varietyData.Id.StartsWith(grassStarterPrefix))
                     {
-                        for (int i = 0; i < varietyData.Weight; i++)
+                        for (int i = 0; i < varietyData.CurrentWeight; i++)
                             varietyIds.Add(varietyData.Id);
                     }
                 }

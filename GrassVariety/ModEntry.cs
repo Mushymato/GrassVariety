@@ -2,6 +2,7 @@ using System.Diagnostics;
 using GrassVariety.Integration;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
+using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Extensions;
 using StardewValley.TerrainFeatures;
@@ -38,7 +39,14 @@ public sealed class ModEntry : Mod
         helper.ConsoleCommands.Add("gv-grassify", "Put grass everywhere.", ConsoleGrassify);
         helper.ConsoleCommands.Add("gv-export", "Export the combined sheets", ConsoleExport);
 
+        helper.Events.GameLoop.GameLaunched += OnGameLaunched;
+
         MoreGrassCompat.Register(helper);
+    }
+
+    private void OnGameLaunched(object? sender, GameLaunchedEventArgs e)
+    {
+        Config.Register(ModManifest, Helper);
     }
 
     internal static IAssetName ParseAssetName(string asset)

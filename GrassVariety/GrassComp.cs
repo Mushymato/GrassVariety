@@ -51,7 +51,7 @@ internal static class GrassComp
     private static readonly List<Texture2D> spriteSheets = [];
     private static Dictionary<IAssetName, PositionOnCompGroup>? assetToPosOnComp = null;
 
-    private static Dictionary<IAssetName, PositionOnCompGroup> GetAssetToPosOnComp()
+    internal static Dictionary<IAssetName, PositionOnCompGroup> GetAssetToPosOnComp()
     {
         if (assetToPosOnComp != null)
             return assetToPosOnComp;
@@ -59,7 +59,7 @@ internal static class GrassComp
         assetToPosOnComp = [];
         List<GrassVarietyData> validVarieties = AssetManager
             .RawGrassVarieties.Values.Where(variety =>
-                variety.Weight > 0
+                variety.CurrentWeight > 0
                 && !(string.IsNullOrEmpty(variety.Texture) || !Game1.content.DoesAssetExist<Texture2D>(variety.Texture))
             )
             .OrderBy(variety => (variety.ByLocationAllowanceOnly, -(variety.SubVariants?.Count ?? 3)))

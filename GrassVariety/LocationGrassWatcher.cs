@@ -48,7 +48,7 @@ internal sealed class LocationGrassWatcher(GameLocation location) : IDisposable
         return false;
     }
 
-    internal void Activate()
+    internal void Activate(bool forceNewPlacement = false)
     {
         if (IsActive || grassVarietiesForLocation is null)
             return;
@@ -65,6 +65,7 @@ internal sealed class LocationGrassWatcher(GameLocation location) : IDisposable
         GameStateQueryContext ctx = new(location, Game1.player, null, null, null);
         foreach (List<GrassVarietyData> varieties in AssetManager.GrassVarieties)
         {
+            int grassVarietyCount = 0;
             List<GrassVarietyData> grassList = grassVarietiesForLocation[grassType - 1];
             grassList.Clear();
             foreach (GrassVarietyData variety in varieties)
@@ -82,15 +83,16 @@ internal sealed class LocationGrassWatcher(GameLocation location) : IDisposable
 
                 if (GameStateQuery.CheckConditions(variety.Condition, ctx))
                 {
-                    for (int i = 0; i < variety.Weight; i++)
+                    grassVarietyCount++;
+                    for (int i = 0; i < variety.CurrentWeight; i++)
                     {
                         grassList.Add(variety);
                     }
                 }
             }
-            if (grassList.Count > 0)
+            if (grassVarietyCount > 0)
                 ModEntry.LogOnce(
-                    $"{grassList.Count} varieties for grass type {grassType} in {location.NameOrUniqueName}"
+                    $"{grassVarietyCount} varieties for grass type {grassType} in {location.NameOrUniqueName}"
                 );
             grassType++;
         }
@@ -99,7 +101,7 @@ internal sealed class LocationGrassWatcher(GameLocation location) : IDisposable
         {
             if (feature is not Grass grass)
                 continue;
-            GrassManager.ChooseAndApplyGrassVariety(grassVarietiesForLocation, grass);
+            GrassManager.ChooseAndApplyGrassVariety(grassVarietiesForLocation, grass, newPlacement: forceNewPlacement);
         }
 
         location.terrainFeatures.OnValueAdded += OnNewGrassAdded;

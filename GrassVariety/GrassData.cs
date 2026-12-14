@@ -117,6 +117,14 @@ public sealed class GrassVarietyData
 
     public List<string>? OnCutTileActions { get; set; } = null;
 
+    public bool UserConfigurable { get; set; } = true;
+
+    internal int? configWeight;
+    internal int CurrentWeight
+    {
+        get { return configWeight ?? Weight; }
+    }
+
     internal PostionOnComp[]? PosOnCompArray { get; set; } = null;
 
     internal PostionOnComp? GetPosOnComp(byte applyTo) =>
@@ -148,8 +156,29 @@ public static class AssetManager
         ];
 
     private static Dictionary<string, GrassVarietyData>? rawGrassVarieties = null;
-    internal static Dictionary<string, GrassVarietyData> RawGrassVarieties =>
-        rawGrassVarieties ??= Game1.content.Load<Dictionary<string, GrassVarietyData>>(Asset_GrassVariety);
+    internal static Dictionary<string, GrassVarietyData> RawGrassVarieties => GetRawGrassVarieties();
+
+    private static Dictionary<string, GrassVarietyData> GetRawGrassVarieties()
+    {
+        if (rawGrassVarieties == null)
+        {
+            rawGrassVarieties = Game1.content.Load<Dictionary<string, GrassVarietyData>>(Asset_GrassVariety);
+            ApplyConfigWeights();
+        }
+        return rawGrassVarieties;
+    }
+
+    internal static void ApplyConfigWeights()
+    {
+        foreach ((string key, GrassVarietyData data) in RawGrassVarieties)
+        {
+            if (ModEntry.Config.OverrideGrassWeight.TryGetValue(key, out int weight))
+                data.configWeight = weight;
+            else
+                data.configWeight = null;
+        }
+    }
+
     private static readonly List<GrassVarietyData>[] grassVarieties = InitGrassVarieties();
 
     private static bool grassVarietiesLoaded = false;
@@ -245,6 +274,7 @@ public static class AssetManager
             {
                 grassList.Clear();
             }
+            ModEntry.Config.ReloadMenu();
             GrassComp.InvalidateData();
         }
         else
