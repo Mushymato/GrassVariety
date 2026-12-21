@@ -73,6 +73,8 @@ public sealed class ModConfig
                 continue;
             if (data.ByLocationAllowanceOnly)
                 continue;
+            if (!data.UserConfigurableWeights)
+                continue;
             gmcm.AddComplexOption(
                 mod,
                 name: () => string.Empty,

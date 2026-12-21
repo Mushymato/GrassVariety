@@ -117,7 +117,7 @@ public sealed class GrassVarietyData
 
     public List<string>? OnCutTileActions { get; set; } = null;
 
-    public bool UserConfigurable { get; set; } = true;
+    public bool UserConfigurableWeights { get; set; } = true;
 
     internal int? configWeight;
     internal int CurrentWeight

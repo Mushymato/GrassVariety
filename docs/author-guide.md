@@ -76,7 +76,9 @@ To add your new grass variety, do `EditData` on `mushymato.GrassVariety/Data`.
       "OnCutTileActions": [
         // See https://stardewvalleywiki.com/Modding:Maps#Action
         "tile action string"
-      ]
+      ],
+      // Whether the weights of this particular variety can be configured by the user
+      "UserConfigurableWeights": true
     },
   }
 }
